@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PreShield · Transaction review</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { padding: 2rem 4vw; max-width: 1200px; margin: 0 auto; }
+  h1 { margin-top: 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field label { display: block; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.35rem; }
+  .field input, .field textarea { margin-bottom: 0; }
+  .actions { display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+  .actions button { padding: 0.75rem 1.25rem; }
+  #run { background: var(--accent); border-color: var(--accent); color: #06221d; font-weight: 700; }
+  .preset { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .preset button { font-size: 0.8rem; padding: 0.5rem 0.85rem; background: transparent; color: #e4edf4; border-color: var(--border); }
+  .preset button:hover { filter: brightness(1.2); }
+  #status { color: var(--muted); margin-top: 1rem; }
+  .back { font-size: 0.85rem; color: var(--muted); }
+  .back a { color: var(--accent); }
+</style>
+</head>
+<body>
+<p class="back"><a href="/">← back to PreShield</a></p>
+<h1>Transaction review</h1>
+<p class="muted">
+  Sends the exact transaction to <code>/api/analyze</code>. The backend runs
+  decode → permissions → simulation → static → historical → ML → fusion and
+  returns a WARNING / UNKNOWN / NO_OBSERVED_WARNING verdict.
+</p>
+
+<div class="panel">
+  <p class="eyebrow">PRESETS</p>
+  <div class="preset">
+    <button type="button" data-preset="unlimited-approve">Unlimited approve (MAX_UINT)</button>
+    <button type="button" data-preset="finite-approve">Finite approve (10 tokens)</button>
+    <button type="button" data-preset="set-approval-for-all">setApprovalForAll(true)</button>
+    <button type="button" data-preset="native-transfer">Native ETH transfer</button>
+    <button type="button" data-preset="clear">Clear</button>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="sender">sender (from) — your wallet address</label>
+      <input id="sender" placeholder="0x…" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="to">to — target contract address</label>
+      <input id="to" value="0xc4863C969D7c1Ceef7b9D80591A94462f7a36c3a" spellcheck="false">
+    </div>
+  </div>
+
+  <div class="field" style="margin-top:1rem">
+    <label for="data">data (calldata)</label>
+    <textarea id="data" rows="3" placeholder="0x…" spellcheck="false"></textarea>
+  </div>
+
+  <div class="row" style="margin-top:1rem">
+    <div class="field">
+      <label for="value">value (hex wei) — 0x0 for non-payable calls</label>
+      <input id="value" value="0x0" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="chain">chain_id — 11155111 for Sepolia</label>
+      <input id="chain" value="11155111" spellcheck="false">
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="run" type="button">Analyze transaction</button>
+    <button id="download" class="secondary" type="button" disabled>Download raw response</button>
+  </div>
+  <p id="status" role="status"></p>
+</div>
+
+<div id="result"></div>
+
+<script src="ui.js"></script>
+<script src="transaction.js"></script>
+</body>
+</html>

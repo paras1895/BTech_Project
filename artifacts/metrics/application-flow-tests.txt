@@ -1,0 +1,16 @@
+{
+  "passed": 8,
+  "checks": [
+    "UI assets, local service and measured research tables initialize",
+    "Fresh analysis rolls back; reject preserves balances",
+    "Explicit acknowledged execution changes local token balance by exactly 1",
+    "Live extra-transfer analysis surfaces intent mismatch",
+    "Live controlled mutable-state probe records a divergence witness",
+    "Held-out runtime code receives fresh seven-model inference over HTTP",
+    "Demo reset restores initial test assets and discards pending reviews",
+    "Dashboard figures, downloads and wallet deployment artifact are served"
+  ],
+  "http_requests": 25,
+  "public_rpc_calls": 0,
+  "scope": "UI controller + real HTTP + local PyEVM + seven trained estimators; minimal DOM, not actual browser/MetaMask"
+}

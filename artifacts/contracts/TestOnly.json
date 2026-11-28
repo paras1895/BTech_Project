@@ -1,0 +1,8 @@
+{
+  "name": "TestOnly",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "abi": [],
+  "bytecode": "0x",
+  "runtime": "0x",
+  "immutableReferences": {}
+}

@@ -1,0 +1,1122 @@
+{
+  "schema_version": 1,
+  "study_type": "released contract bytecode classification",
+  "dataset": {
+    "source": "PhishingHook v5",
+    "url": "https://zenodo.org/api/records/15076626/files/phishinghook.zip/content",
+    "record": "https://zenodo.org/records/15076626",
+    "license": "CC-BY-4.0",
+    "source_archive_sha256": "a3a0adf6b344e142a84e7106b01389c483af710f7ddacc6bebbde8f322fdaf6d",
+    "source_files": {
+      "unique_benign_bytecodes.txt": {
+        "label": 0,
+        "unique_lines": 3542
+      },
+      "unique_phishing_bytecodes.txt": {
+        "label": 1,
+        "unique_lines": 3458
+      }
+    },
+    "input_rows": 7000,
+    "invalid_rows": 0,
+    "exact_cross_class_codes": 29,
+    "normalized_cross_class_codes": 56,
+    "quarantined_conflicting_rows": 303,
+    "usable_rows": 6697,
+    "structural_groups": 3559,
+    "distributions": {
+      "train": {
+        "samples": 4179,
+        "phishing": 1951,
+        "unflagged": 2228,
+        "groups": 2135
+      },
+      "validation": {
+        "samples": 1229,
+        "phishing": 635,
+        "unflagged": 594,
+        "groups": 712
+      },
+      "test": {
+        "samples": 1289,
+        "phishing": 680,
+        "unflagged": 609,
+        "groups": 712
+      }
+    },
+    "seed": 20260914,
+    "feature_version": "opcode-frequency-v1",
+    "corpus_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "corpus_file": "data/corpus/phishinghook_bytecodes.jsonl.gz",
+    "label_meaning": {
+      "1": "Publisher phishing/Phish-Hack flag",
+      "0": "Unflagged, not independently adjudicated benign"
+    },
+    "scope": "Ethereum mainnet runtime contract code; no transaction labels, campaign IDs, address mappings or per-code timestamps in this subset",
+    "reported_collection_period": "October 2023\u2013October 2024, per associated paper",
+    "split_method": "GroupShuffleSplit by complete opcode sequence excluding PUSH operands, 60/20/20 groups",
+    "remaining_leakage_risks": [
+      "Near-clones with changed opcode sequences may cross splits.",
+      "No verified campaign split or temporal split.",
+      "Publisher sampling and noisy unflagged labels may encode selection bias."
+    ]
+  },
+  "protocol_file": "docs/ml-protocol.md",
+  "protocol_sha256": "de2d8cc67e257d0a73dcac9624c47a17b6e4b8c7377d3a7820db582c9e588dad",
+  "seed": 20260914,
+  "started_at": 1789395065.0630505,
+  "completed_at": 1789395087.3493712,
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.44-x86_64-with-glibc2.39",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "cbor2": "6.1.4"
+  },
+  "models": {
+    "prior": {
+      "training_seconds": 0.040540471999975125,
+      "threshold": 0.99,
+      "validation": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "pr_auc_ap": 0.516680227827502,
+        "roc_auc": 0.5,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "brier": 0.2522040144184982,
+        "confusion_matrix": [
+          [
+            594.0,
+            0.0
+          ],
+          [
+            635.0,
+            0.0
+          ]
+        ]
+      },
+      "test": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "pr_auc_ap": 0.5275407292474786,
+        "roc_auc": 0.5,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "brier": 0.25292388972199986,
+        "confusion_matrix": [
+          [
+            609.0,
+            0.0
+          ],
+          [
+            680.0,
+            0.0
+          ]
+        ]
+      },
+      "test_at_0_5": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "pr_auc_ap": 0.5275407292474786,
+        "roc_auc": 0.5,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "brier": 0.25292388972199986,
+        "confusion_matrix": [
+          [
+            609.0,
+            0.0
+          ],
+          [
+            680.0,
+            0.0
+          ]
+        ]
+      },
+      "test_group_balanced": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "pr_auc_ap": 0.3779568302779421,
+        "roc_auc": 0.5,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "brier": 0.2430089004866417,
+        "confusion_matrix": [
+          [
+            442.89473684210463,
+            0.0
+          ],
+          [
+            269.1052631578944,
+            0.0
+          ]
+        ]
+      },
+      "confidence_95": {
+        "unit": "structural group",
+        "draws": 500,
+        "valid_draws": 500,
+        "intervals": {
+          "precision": [
+            0.0,
+            0.0
+          ],
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "f1": [
+            0.0,
+            0.0
+          ],
+          "pr_auc_ap": [
+            0.4291961910041178,
+            0.623830612201843
+          ],
+          "fpr": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "calibration_bins": [
+        {
+          "lower": 0.0,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.1,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.2,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.30000000000000004,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.4,
+          "n": 1289,
+          "mean_score": 0.4668581000239291,
+          "positive_fraction": 0.5275407292474786
+        },
+        {
+          "lower": 0.5,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.6000000000000001,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.7000000000000001,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.8,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        },
+        {
+          "lower": 0.9,
+          "n": 0,
+          "mean_score": null,
+          "positive_fraction": null
+        }
+      ]
+    },
+    "logistic_regression": {
+      "training_seconds": 0.08130817099981869,
+      "threshold": 0.87,
+      "validation": {
+        "precision": 0.9334916864608076,
+        "recall": 0.6188976377952756,
+        "f1": 0.7443181818181818,
+        "pr_auc_ap": 0.9165033902279518,
+        "roc_auc": 0.9276651024682521,
+        "fpr": 0.04713804713804714,
+        "fnr": 0.38110236220472443,
+        "brier": 0.10641646312489524,
+        "confusion_matrix": [
+          [
+            566.0,
+            28.0
+          ],
+          [
+            242.0,
+            393.0
+          ]
+        ]
+      },
+      "test": {
+        "precision": 0.9362101313320825,
+        "recall": 0.7338235294117647,
+        "f1": 0.8227535037098104,
+        "pr_auc_ap": 0.9284309004365193,
+        "roc_auc": 0.9318917222061239,
+        "fpr": 0.05582922824302135,
+        "fnr": 0.2661764705882353,
+        "brier": 0.10624537389286273,
+        "confusion_matrix": [
+          [
+            575.0,
+            34.0
+          ],
+          [
+            181.0,
+            499.0
+          ]
+        ]
+      },
+      "test_at_0_5": {
+        "precision": 0.8481894150417827,
+        "recall": 0.8955882352941177,
+        "f1": 0.871244635193133,
+        "pr_auc_ap": 0.9284309004365193,
+        "roc_auc": 0.9318917222061239,
+        "fpr": 0.17898193760262726,
+        "fnr": 0.10441176470588236,
+        "brier": 0.10624537389286273,
+        "confusion_matrix": [
+          [
+            500.0,
+            109.0
+          ],
+          [
+            71.0,
+            609.0
+          ]
+        ]
+      },
+      "test_group_balanced": {
+        "precision": 0.8950637463223282,
+        "recall": 0.5354977508312162,
+        "f1": 0.6700930004894777,
+        "pr_auc_ap": 0.8182336553867622,
+        "roc_auc": 0.8998985146038214,
+        "fpr": 0.038146167557932306,
+        "fnr": 0.464502249168785,
+        "brier": 0.12119218211346382,
+        "confusion_matrix": [
+          [
+            425.99999999999943,
+            16.89473684210526
+          ],
+          [
+            124.99999999999999,
+            144.105263157895
+          ]
+        ]
+      },
+      "confidence_95": {
+        "unit": "structural group",
+        "draws": 500,
+        "valid_draws": 500,
+        "intervals": {
+          "precision": [
+            0.8510025210244527,
+            0.9812974761087969
+          ],
+          "recall": [
+            0.6163894230769231,
+            0.8275352642467555
+          ],
+          "f1": [
+            0.7233779110147269,
+            0.8902820152981804
+          ],
+          "pr_auc_ap": [
+            0.8597792310823228,
+            0.9684591043132021
+          ],
+          "fpr": [
+            0.017565159559541584,
+            0.11501638180446393
+          ]
+        }
+      },
+      "calibration_bins": [
+        {
+          "lower": 0.0,
+          "n": 360,
+          "mean_score": 0.0252047773263979,
+          "positive_fraction": 0.04722222222222222
+        },
+        {
+          "lower": 0.1,
+          "n": 95,
+          "mean_score": 0.13497144378991796,
+          "positive_fraction": 0.12631578947368421
+        },
+        {
+          "lower": 0.2,
+          "n": 43,
+          "mean_score": 0.25138646282583343,
+          "positive_fraction": 0.37209302325581395
+        },
+        {
+          "lower": 0.30000000000000004,
+          "n": 35,
+          "mean_score": 0.3580047764648427,
+          "positive_fraction": 0.42857142857142855
+        },
+        {
+          "lower": 0.4,
+          "n": 38,
+          "mean_score": 0.43184072547763297,
+          "positive_fraction": 0.2894736842105263
+        },
+        {
+          "lower": 0.5,
+          "n": 45,
+          "mean_score": 0.552898547680502,
+          "positive_fraction": 0.6666666666666666
+        },
+        {
+          "lower": 0.6000000000000001,
+          "n": 27,
+          "mean_score": 0.6525248352167421,
+          "positive_fraction": 0.7407407407407407
+        },
+        {
+          "lower": 0.7000000000000001,
+          "n": 82,
+          "mean_score": 0.7461037491080826,
+          "positive_fraction": 0.5365853658536586
+        },
+        {
+          "lower": 0.8,
+          "n": 62,
+          "mean_score": 0.8591802040410758,
+          "positive_fraction": 0.7096774193548387
+        },
+        {
+          "lower": 0.9,
+          "n": 502,
+          "mean_score": 0.974764607393953,
+          "positive_fraction": 0.9382470119521913
+        }
+      ]
+    },
+    "random_forest": {
+      "training_seconds": 1.032673487000011,
+      "threshold": 0.63,
+      "validation": {
+        "precision": 0.9432485322896281,
+        "recall": 0.7590551181102362,
+        "f1": 0.8411867364746946,
+        "pr_auc_ap": 0.9614743571370363,
+        "roc_auc": 0.9570269625387735,
+        "fpr": 0.04882154882154882,
+        "fnr": 0.2409448818897638,
+        "brier": 0.0843408267819325,
+        "confusion_matrix": [
+          [
+            565.0,
+            29.0
+          ],
+          [
+            153.0,
+            482.0
+          ]
+        ]
+      },
+      "test": {
+        "precision": 0.9210110584518167,
+        "recall": 0.8573529411764705,
+        "f1": 0.8880426504188881,
+        "pr_auc_ap": 0.9547608207101931,
+        "roc_auc": 0.9539626195305709,
+        "fpr": 0.08210180623973727,
+        "fnr": 0.1426470588235294,
+        "brier": 0.0809329098540182,
+        "confusion_matrix": [
+          [
+            559.0,
+            50.0
+          ],
+          [
+            97.0,
+            583.0
+          ]
+        ]
+      },
+      "test_at_0_5": {
+        "precision": 0.8890469416785206,
+        "recall": 0.9191176470588235,
+        "f1": 0.9038322487346349,
+        "pr_auc_ap": 0.9547608207101931,
+        "roc_auc": 0.9539626195305709,
+        "fpr": 0.12807881773399016,
+        "fnr": 0.08088235294117647,
+        "brier": 0.0809329098540182,
+        "confusion_matrix": [
+          [
+            531.0,
+            78.0
+          ],
+          [
+            55.0,
+            625.0
+          ]
+        ]
+      },
+      "test_group_balanced": {
+        "precision": 0.9374041900868679,
+        "recall": 0.7175826325053793,
+        "f1": 0.8128946493851785,
+        "pr_auc_ap": 0.9272337823492139,
+        "roc_auc": 0.9513626038458932,
+        "fpr": 0.029114676173499734,
+        "fnr": 0.2824173674946215,
+        "brier": 0.08250109032677486,
+        "confusion_matrix": [
+          [
+            429.9999999999994,
+            12.894736842105258
+          ],
+          [
+            75.99999999999999,
+            193.10526315789474
+          ]
+        ]
+      },
+      "confidence_95": {
+        "unit": "structural group",
+        "draws": 500,
+        "valid_draws": 500,
+        "intervals": {
+          "precision": [
+            0.8282951986076986,
+            0.9866736183524504
+          ],
+          "recall": [
+            0.7814680343511451,
+            0.9091925126142338
+          ],
+          "f1": [
+            0.8181465443509857,
+            0.9372878176152226
+          ],
+          "pr_auc_ap": [
+            0.9041631538400693,
+            0.985452546258671
+          ],
+          "fpr": [
+            0.015022700858702833,
+            0.17284508004685667
+          ]
+        }
+      },
+      "calibration_bins": [
+        {
+          "lower": 0.0,
+          "n": 224,
+          "mean_score": 0.04349149927652328,
+          "positive_fraction": 0.013392857142857142
+        },
+        {
+          "lower": 0.1,
+          "n": 159,
+          "mean_score": 0.14783825834422196,
+          "positive_fraction": 0.06918238993710692
+        },
+        {
+          "lower": 0.2,
+          "n": 102,
+          "mean_score": 0.24344071882339988,
+          "positive_fraction": 0.0784313725490196
+        },
+        {
+          "lower": 0.30000000000000004,
+          "n": 57,
+          "mean_score": 0.3384820741518584,
+          "positive_fraction": 0.08771929824561403
+        },
+        {
+          "lower": 0.4,
+          "n": 44,
+          "mean_score": 0.453269459330531,
+          "positive_fraction": 0.6363636363636364
+        },
+        {
+          "lower": 0.5,
+          "n": 46,
+          "mean_score": 0.557783687792729,
+          "positive_fraction": 0.6521739130434783
+        },
+        {
+          "lower": 0.6000000000000001,
+          "n": 80,
+          "mean_score": 0.6463901120036653,
+          "positive_fraction": 0.5625
+        },
+        {
+          "lower": 0.7000000000000001,
+          "n": 35,
+          "mean_score": 0.7581794388686399,
+          "positive_fraction": 0.8285714285714286
+        },
+        {
+          "lower": 0.8,
+          "n": 233,
+          "mean_score": 0.843546051191788,
+          "positive_fraction": 0.9957081545064378
+        },
+        {
+          "lower": 0.9,
+          "n": 309,
+          "mean_score": 0.969095903004511,
+          "positive_fraction": 0.9352750809061489
+        }
+      ]
+    }
+  },
+  "deployed_model": "logistic_regression",
+  "model_sha256": "6fadbf9d5c1d012901791274df2488218f35d531e1465164bee653871e4be9c4",
+  "deployed_policy": {
+    "eligible_samples": 1134,
+    "total_test_samples": 1289,
+    "coverage": 0.8797517455391777,
+    "positive_alert_recall_all_samples": 0.6661764705882353,
+    "negative_alert_rate_all_samples": 0.054187192118226604,
+    "abstention_reasons": {
+      "DELEGATECALL present; hidden implementation behavior is outside model coverage": 155
+    },
+    "inference_latency_ms": {
+      "mean": 0.7605821776565498,
+      "median": 0.5484120001710835,
+      "p95": 2.1485473998836806,
+      "p99": 3.088440359988445
+    }
+  },
+  "limitations": [
+    "Unflagged controls are not independently proven benign.",
+    "Structural grouping controls exact opcode shapes, not all near-clones or campaigns.",
+    "No temporal validation or mainnet transaction replay study.",
+    "Classifier output is uncalibrated and tied to the curated class prevalence.",
+    "The UI deployment is a domain shift; controlled fixtures do not validate detector accuracy.",
+    "Contract classification does not establish transaction maliciousness or hybrid superiority."
+  ],
+  "error_examples": [
+    {
+      "runtime_hash": "00080fd72850a3c472744cf4794910ae9e13a4012931be62cf6c5f63b60fe9da",
+      "structural_group": "da6a2f12f71213a4bf578e478f816e0a1d6c355accc1ebdb1eb05c7c4f4d897b",
+      "split": "test",
+      "label": 1,
+      "score": 0.9950612663453865,
+      "prediction": 1,
+      "model": "logistic_regression",
+      "category": "TP",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "00080fd72850a3c472744cf4794910ae9e13a4012931be62cf6c5f63b60fe9da",
+        "alert": true,
+        "status": "scored",
+        "score": 0.9950612663453865,
+        "features": {
+          "code_bytes": 3625,
+          "instructions": 2240,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_a3_frequency",
+            "value": 0.0035714285714285713,
+            "contribution": 2.7048231437773564
+          },
+          {
+            "feature": "opcode_50_frequency",
+            "value": 0.03794642857142857,
+            "contribution": -1.501622086944751
+          },
+          {
+            "feature": "opcode_14_frequency",
+            "value": 0.011160714285714286,
+            "contribution": 0.9706906476787288
+          },
+          {
+            "feature": "opcode_ad_frequency",
+            "value": 0.0004464285714285714,
+            "contribution": 0.7604143177048905
+          },
+          {
+            "feature": "opcode_85_frequency",
+            "value": 0.011160714285714286,
+            "contribution": 0.6447712425373714
+          },
+          {
+            "feature": "opcode_10_frequency",
+            "value": 0.006696428571428571,
+            "contribution": 0.6262411612658606
+          }
+        ],
+        "latency_ms": 0.662573999761662
+      },
+      "code_bytes": 3625,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    },
+    {
+      "runtime_hash": "00ad6de059efe1307a05ad73302294c30569318de376de9111a7be1056b9903e",
+      "structural_group": "2295faef4d07017122e92ae329259a25a50bc60015e666af99d4a3dfe6589741",
+      "split": "test",
+      "label": 1,
+      "score": 0.8763736924702592,
+      "prediction": 1,
+      "model": "logistic_regression",
+      "category": "TP",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "00ad6de059efe1307a05ad73302294c30569318de376de9111a7be1056b9903e",
+        "alert": true,
+        "status": "scored",
+        "score": 0.8763736924702594,
+        "features": {
+          "code_bytes": 11326,
+          "instructions": 5188,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_16_frequency",
+            "value": 0.04818812644564379,
+            "contribution": 4.78089420848504
+          },
+          {
+            "feature": "opcode_15_frequency",
+            "value": 0.03700848111025443,
+            "contribution": -3.4870623847003417
+          },
+          {
+            "feature": "opcode_80_frequency",
+            "value": 0.0722821896684657,
+            "contribution": 1.9851313354091509
+          },
+          {
+            "feature": "opcode_73_frequency",
+            "value": 0.037201233616037006,
+            "contribution": -1.7717121902598574
+          },
+          {
+            "feature": "opcode_11_frequency",
+            "value": 0.0017347725520431765,
+            "contribution": -1.100629056656111
+          },
+          {
+            "feature": "opcode_54_frequency",
+            "value": 0.019082498072474943,
+            "contribution": 0.9630417793723642
+          }
+        ],
+        "latency_ms": 1.2761050002154661
+      },
+      "code_bytes": 11326,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    },
+    {
+      "runtime_hash": "0127cd50c3d511ed6f6bdacba0971cd22a0cb039c35f3a2cd255e93ccb81d5f9",
+      "structural_group": "126d85015d8e2698c7c1e64a695b4d2739c350ba6779ffc601b3a97ceb1b1e3a",
+      "split": "test",
+      "label": 0,
+      "score": 0.002933794520216896,
+      "prediction": 0,
+      "model": "logistic_regression",
+      "category": "TN",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "0127cd50c3d511ed6f6bdacba0971cd22a0cb039c35f3a2cd255e93ccb81d5f9",
+        "alert": false,
+        "status": "scored",
+        "score": 0.0029337945202168934,
+        "features": {
+          "code_bytes": 4810,
+          "instructions": 2331,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_8b_frequency",
+            "value": 0.008151008151008152,
+            "contribution": -4.273629372946991
+          },
+          {
+            "feature": "opcode_8c_frequency",
+            "value": 0.008151008151008152,
+            "contribution": 3.150839288901642
+          },
+          {
+            "feature": "opcode_8e_frequency",
+            "value": 0.001287001287001287,
+            "contribution": -2.7179483934367226
+          },
+          {
+            "feature": "opcode_98_frequency",
+            "value": 0.002574002574002574,
+            "contribution": -1.9006537873848253
+          },
+          {
+            "feature": "opcode_99_frequency",
+            "value": 0.001287001287001287,
+            "contribution": 1.3683452647451648
+          },
+          {
+            "feature": "opcode_8a_frequency",
+            "value": 0.003003003003003003,
+            "contribution": 1.3276210305418095
+          }
+        ],
+        "latency_ms": 0.8353759999408794
+      },
+      "code_bytes": 4810,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    },
+    {
+      "runtime_hash": "029d8cf67e05c17b233929f662c68656837f98b412bbc6c031926c79b6ccf562",
+      "structural_group": "ae38d7f961a0a4996c1b9a2fce035e9f166ff0936347c81f7478fd6aa15c8736",
+      "split": "test",
+      "label": 0,
+      "score": 0.10829634338006533,
+      "prediction": 0,
+      "model": "logistic_regression",
+      "category": "TN",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "029d8cf67e05c17b233929f662c68656837f98b412bbc6c031926c79b6ccf562",
+        "alert": false,
+        "status": "scored",
+        "score": 0.10829634338006537,
+        "features": {
+          "code_bytes": 6732,
+          "instructions": 4141,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_91_frequency",
+            "value": 0.01617966674716252,
+            "contribution": -1.397928933352643
+          },
+          {
+            "feature": "opcode_15_frequency",
+            "value": 0.02294131852209611,
+            "contribution": -1.31972220544122
+          },
+          {
+            "feature": "opcode_fa_frequency",
+            "value": 0.001207437816952427,
+            "contribution": -1.2485778861172978
+          },
+          {
+            "feature": "opcode_16_frequency",
+            "value": 0.025114706592610482,
+            "contribution": 1.0701651319578314
+          },
+          {
+            "feature": "opcode_50_frequency",
+            "value": 0.046848587297754166,
+            "contribution": -0.953363844897681
+          },
+          {
+            "feature": "opcode_57_frequency",
+            "value": 0.03260082105771553,
+            "contribution": -0.6520074313366996
+          }
+        ],
+        "latency_ms": 0.9575919998496829
+      },
+      "code_bytes": 6732,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    },
+    {
+      "runtime_hash": "16222e0917894a083cf066135dd63321bff130ca971622a6a69a7c4a88288df2",
+      "structural_group": "4a40a46103da73ab337278764a8d70e7903122ec405ba29a7ea3a7be7a32fb34",
+      "split": "test",
+      "label": 0,
+      "score": 0.9387742800776829,
+      "prediction": 1,
+      "model": "logistic_regression",
+      "category": "FP",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "16222e0917894a083cf066135dd63321bff130ca971622a6a69a7c4a88288df2",
+        "alert": true,
+        "status": "scored",
+        "score": 0.9387742800776829,
+        "features": {
+          "code_bytes": 3616,
+          "instructions": 1911,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_50_frequency",
+            "value": 0.08634222919937205,
+            "contribution": 1.4789354823414296
+          },
+          {
+            "feature": "opcode_91_frequency",
+            "value": 0.044479330193615906,
+            "contribution": 1.420469169920885
+          },
+          {
+            "feature": "opcode_17_frequency",
+            "value": 0.0,
+            "contribution": 1.2174382871385174
+          },
+          {
+            "feature": "opcode_15_frequency",
+            "value": 0.007326007326007326,
+            "contribution": 1.0861425988376132
+          },
+          {
+            "feature": "opcode_11_frequency",
+            "value": 0.0020931449502878076,
+            "contribution": -0.9327689419462974
+          },
+          {
+            "feature": "opcode_5b_frequency",
+            "value": 0.09052851909994768,
+            "contribution": -0.8333219146256732
+          }
+        ],
+        "latency_ms": 0.4895520000900433
+      },
+      "code_bytes": 3616,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    },
+    {
+      "runtime_hash": "1a32983b70f21cc6641e60cf835adf4cbf54356bb795eb703cc6b87c34741c25",
+      "structural_group": "4a40a46103da73ab337278764a8d70e7903122ec405ba29a7ea3a7be7a32fb34",
+      "split": "test",
+      "label": 0,
+      "score": 0.9387742800776829,
+      "prediction": 1,
+      "model": "logistic_regression",
+      "category": "FP",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "1a32983b70f21cc6641e60cf835adf4cbf54356bb795eb703cc6b87c34741c25",
+        "alert": true,
+        "status": "scored",
+        "score": 0.9387742800776829,
+        "features": {
+          "code_bytes": 3616,
+          "instructions": 1911,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_50_frequency",
+            "value": 0.08634222919937205,
+            "contribution": 1.4789354823414296
+          },
+          {
+            "feature": "opcode_91_frequency",
+            "value": 0.044479330193615906,
+            "contribution": 1.420469169920885
+          },
+          {
+            "feature": "opcode_17_frequency",
+            "value": 0.0,
+            "contribution": 1.2174382871385174
+          },
+          {
+            "feature": "opcode_15_frequency",
+            "value": 0.007326007326007326,
+            "contribution": 1.0861425988376132
+          },
+          {
+            "feature": "opcode_11_frequency",
+            "value": 0.0020931449502878076,
+            "contribution": -0.9327689419462974
+          },
+          {
+            "feature": "opcode_5b_frequency",
+            "value": 0.09052851909994768,
+            "contribution": -0.8333219146256732
+          }
+        ],
+        "latency_ms": 0.5504850000761508
+      },
+      "code_bytes": 3616,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    },
+    {
+      "runtime_hash": "03ae91dd6836da4804054fdee60be74a8116186c7a323d6b0e9a3e6e8d6612c2",
+      "structural_group": "6833c705b33cb090e51c000fe94e48117ba6f9987664842dd83d56c01c98b565",
+      "split": "test",
+      "label": 1,
+      "score": 0.6358163995312945,
+      "prediction": 0,
+      "model": "logistic_regression",
+      "category": "FN",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "03ae91dd6836da4804054fdee60be74a8116186c7a323d6b0e9a3e6e8d6612c2",
+        "alert": false,
+        "status": "scored",
+        "score": 0.6358163995312945,
+        "features": {
+          "code_bytes": 2645,
+          "instructions": 1608,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_50_frequency",
+            "value": 0.034203980099502485,
+            "contribution": -1.7321086782590847
+          },
+          {
+            "feature": "opcode_14_frequency",
+            "value": 0.013681592039800995,
+            "contribution": 1.6229023723347042
+          },
+          {
+            "feature": "opcode_16_frequency",
+            "value": 0.024875621890547265,
+            "contribution": 1.0317148908860816
+          },
+          {
+            "feature": "opcode_91_frequency",
+            "value": 0.021144278606965175,
+            "contribution": -0.9034971647334786
+          },
+          {
+            "feature": "opcode_54_frequency",
+            "value": 0.018034825870646767,
+            "contribution": 0.8719053673111788
+          },
+          {
+            "feature": "opcode_73_frequency",
+            "value": 0.0,
+            "contribution": 0.559688109191754
+          }
+        ],
+        "latency_ms": 0.42251100012435927
+      },
+      "code_bytes": 2645,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    },
+    {
+      "runtime_hash": "067891d3d841f5dfa7e1e74642d0043120d86e43342c1ad312be51815892a3a0",
+      "structural_group": "913300ac6ba9f2d29909999c83a2d31b79aed910ae2ec50a41246ca6ea8c5fdf",
+      "split": "test",
+      "label": 1,
+      "score": 0.4906905135369681,
+      "prediction": 0,
+      "model": "logistic_regression",
+      "category": "FN",
+      "inference": {
+        "model_id": "preshield-contract-logistic-v1",
+        "model_sha256": null,
+        "target": "publisher phishing label versus unflagged contract bytecode",
+        "score_meaning": "Uncalibrated corpus classifier output; not probability this transaction steals funds.",
+        "threshold": 0.87,
+        "runtime_hash": "067891d3d841f5dfa7e1e74642d0043120d86e43342c1ad312be51815892a3a0",
+        "alert": false,
+        "status": "scored",
+        "score": 0.49069051353696785,
+        "features": {
+          "code_bytes": 7179,
+          "instructions": 4373,
+          "metadata_removed": true
+        },
+        "explanation_type": "Exact standardized-feature contributions to logistic log-odds; associations, not causal evidence.",
+        "contributions": [
+          {
+            "feature": "opcode_91_frequency",
+            "value": 0.01989480905556826,
+            "contribution": -1.0279333659066208
+          },
+          {
+            "feature": "opcode_a4_frequency",
+            "value": 0.000686027898467871,
+            "contribution": 0.7318184113269138
+          },
+          {
+            "feature": "opcode_50_frequency",
+            "value": 0.05282414818202607,
+            "contribution": -0.5853463104576504
+          },
+          {
+            "feature": "opcode_73_frequency",
+            "value": 0.000228675966155957,
+            "contribution": 0.5453569926090084
+          },
+          {
+            "feature": "opcode_fa_frequency",
+            "value": 0.0,
+            "contribution": 0.5116958655809258
+          },
+          {
+            "feature": "opcode_83_frequency",
+            "value": 0.021266864852504,
+            "contribution": -0.49171750588470464
+          }
+        ],
+        "latency_ms": 1.1431020002419245
+      },
+      "code_bytes": 7179,
+      "interpretation": "Publisher-label agreement or disagreement on runtime code. No transaction intent or state is available; causal adjudication remains pending."
+    }
+  ]
+}

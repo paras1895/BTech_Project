@@ -1,0 +1,460 @@
+
+================================================================================
+FILE: build_paper.py
+================================================================================
+
+"""Create an editable LaTeX working draft from paper/draft.md; no submission claim.
+
+Run xelatex + bibtex separately if installed. Does not invent author metadata.
+"""
+from pathlib import Path
+import re
+ROOT=Path(__file__).resolve().parents[1]
+source=(ROOT/'paper/draft.md').read_text().splitlines()
+def escape(s):
+    s=s.replace('**','').replace('`','')
+    return ''.join({'\\':r'\textbackslash{}','&':r'\&','%':r'\%','$':r'\$','#':r'\#','_':r'\_','{':r'\{','}':r'\}','~':r'\textasciitilde{}','^':r'\textasciicircum{}'}.get(c,c) for c in s)
+lines=[r'\documentclass[10pt,twocolumn]{article}',r'\usepackage[margin=0.75in]{geometry}',r'\usepackage{fontspec,graphicx,booktabs,hyperref}',r'\setmainfont{Latin Modern Roman}',r'\title{'+escape(source[0][2:])+r'}',r'\author{Author metadata pending verification}',r'\date{Working draft: contract benchmark and local application}',r'\begin{document}',r'\maketitle']
+i=1
+while i<len(source):
+    line=source[i]
+    if line.startswith('## '):
+        heading=re.sub(r'^\d+[A-Z]?\s+','',line[3:]);lines.append(r'\section{'+escape(heading)+'}')
+    elif line.startswith('|'):
+        table=[]
+        while i<len(source) and source[i].startswith('|'):
+            cells=[c.strip() for c in source[i].strip('|').split('|')]
+            if not all(re.fullmatch('[-:]+',c) for c in cells):table.append(cells)
+            i+=1
+        cols=len(table[0]);lines.extend([r'\begin{table*}[t]',r'\centering\small',r'\caption{Measured publisher-label contract results; validation-selected alert thresholds.}',r'\begin{tabular}{l'+('r'*(cols-1))+'}',r'\toprule'])
+        for n,row in enumerate(table):
+            lines.append(' & '.join(escape(v) for v in row)+r' \\')
+            if n==0:lines.append(r'\midrule')
+        lines.extend([r'\bottomrule',r'\end{tabular}',r'\end{table*}']);continue
+    else:lines.append(escape(line))
+    i+=1
+lines.extend([r'\nocite{P01,P02,P03,P04,P05}',r'\bibliographystyle{plain}',r'\bibliography{references}',r'\end{document}'])
+(ROOT/'paper/paper.tex').write_text('\n'.join(lines)+'\n')
+print('Updated paper/paper.tex from the working Markdown draft. TeX compilation is a separate check.')
+
+
+================================================================================
+FILE: check_application_flow.py
+================================================================================
+
+"""Exercise real UI controllers against a temporary HTTP server and local EVM.
+
+The DOM is a minimal Node harness, not a browser or MetaMask. No public RPC is used.
+"""
+import json, os, pathlib, socket, subprocess, sys, time, urllib.request
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+OUT=ROOT/'artifacts/metrics'
+OUT.mkdir(parents=True,exist_ok=True)
+with socket.socket() as port_socket:
+    port_socket.bind(('127.0.0.1',0))
+    port=port_socket.getsockname()[1]
+env=os.environ.copy()
+for key in ('PRESHIELD_RPC_URL','PRESHIELD_LABELS_FILE','PRESHIELD_TOKEN_REGISTRY'):
+    env.pop(key,None)
+base=f'http://127.0.0.1:{port}'
+with (OUT/'application-server-test.log').open('w') as log:
+    server=subprocess.Popen([sys.executable,'-m','uvicorn','backend.app:app','--host','127.0.0.1','--port',str(port)],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
+    try:
+        started=time.monotonic()
+        while True:
+            if server.poll() is not None:raise RuntimeError('Temporary API did not start; inspect application-server-test.log')
+            try:
+                with urllib.request.urlopen(base+'/api/health',timeout=1) as response:
+                    if json.load(response)['status']=='ok':break
+            except OSError:pass
+            if time.monotonic()-started>45:raise TimeoutError('API startup timeout')
+            time.sleep(.1)
+        print('Temporary local server ready. Running UI-controller → HTTP → EVM/model checks.',flush=True)
+        result=subprocess.run(['node','tests/ui_integration.cjs',base],cwd=ROOT,env=env,text=True,capture_output=True,timeout=180)
+        output=result.stdout+result.stderr
+        (OUT/'application-flow-tests.txt').write_text(output)
+        print(output,end='',flush=True)
+        if result.returncode:raise SystemExit(result.returncode)
+    finally:
+        server.terminate()
+        try:server.wait(timeout=5)
+        except subprocess.TimeoutExpired:server.kill();server.wait(timeout=5)
+
+
+================================================================================
+FILE: check_model_parity.py
+================================================================================
+
+"""Validate browser/Python feature extraction and inference over the full corpus."""
+import gzip,json,pathlib,subprocess
+from preshield.features import extract
+from preshield.ml import predict
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+rows=[json.loads(v) for v in gzip.decompress((ROOT/'data/corpus/phishinghook_bytecodes.jsonl.gz').read_bytes()).splitlines()]
+process=subprocess.Popen(['node','tests/model-parity.cjs'],cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+for row in rows:
+ f=extract(row['code']);p=predict(row['code']);process.stdin.write(json.dumps({'code':row['code'],'values':f['values'],'status':p['status'],'score':p.get('score')})+'\n')
+process.stdin.close();output=process.stdout.read();process.wait();(ROOT/'artifacts/metrics/model-parity.json').write_text(output);print(output);raise SystemExit(process.returncode)
+
+
+================================================================================
+FILE: download_ml_data.py
+================================================================================
+
+"""Download only the pinned publisher artifact. Never execute third-party code."""
+import hashlib, pathlib, urllib.request
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+URL = 'https://zenodo.org/api/records/15076626/files/phishinghook.zip/content'
+SHA256 = 'a3a0adf6b344e142a84e7106b01389c483af710f7ddacc6bebbde8f322fdaf6d'
+def main():
+    target = ROOT/'data/raw/phishinghook.zip'; target.parent.mkdir(parents=True,exist_ok=True)
+    if not target.exists():
+        print('Downloading 218 MB from the original Zenodo release.',flush=True)
+        tmp = target.with_suffix('.download')
+        with urllib.request.urlopen(URL,timeout=60) as r, tmp.open('wb') as f:
+            while chunk := r.read(1024*1024): f.write(chunk)
+        if hashlib.sha256(tmp.read_bytes()).hexdigest() != SHA256: raise ValueError('Publisher artifact hash mismatch')
+        tmp.replace(target)
+    if hashlib.sha256(target.read_bytes()).hexdigest() != SHA256: raise ValueError('Artifact hash mismatch; do not train')
+    print('Verified original artifact:',target)
+if __name__=='__main__': main()
+
+
+================================================================================
+FILE: ml_report.py
+================================================================================
+
+"""Render reproducible tables and paper-ready plots from actual model outputs."""
+import csv, json, pathlib, shutil
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.metrics import precision_recall_curve
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+s=json.loads((ROOT/'artifacts/metrics/ml.json').read_text());names=[n for n in s['models'] if n!='prior']
+labels={'logistic_regression':'Logistic regression','decision_tree':'Decision tree','random_forest':'Random forest','extra_trees':'Extra Trees','hist_gradient_boosting':'Hist. gradient boost','gaussian_naive_bayes':'Gaussian NB','knn':'K-nearest neighbors'}
+folder=ROOT/'artifacts/plots';folder.mkdir(exist_ok=True)
+plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False,'figure.dpi':150})
+fig,ax=plt.subplots(figsize=(9,5));x=np.arange(len(names));width=.24
+for offset,key,title,color in [(-1,'precision','Precision','#167d9a'),(0,'recall','Recall','#1cab8b'),(1,'pr_auc_ap','Average precision','#9b65c9')]:
+ ax.bar(x+offset*width,[s['models'][n]['test'][key] for n in names],width,label=title,color=color)
+ax.set_xticks(x,[labels[n] for n in names],rotation=25,ha='right');ax.set_ylim(0,1.08);ax.set_ylabel('Metric');ax.legend(loc='upper right',ncol=3);ax.set_title('Contract-label classification · fixed structural-group test split');fig.tight_layout()
+for ext in ['svg','png']:fig.savefig(folder/f'model_comparison.{ext}',bbox_inches='tight')
+plt.close(fig)
+rows=list(csv.DictReader((ROOT/'artifacts/metrics/ml-test-predictions.csv').open()))
+fig,ax=plt.subplots(figsize=(8,5))
+for n in names:
+ r=[r for r in rows if r['model']==n];y=[int(v['label']) for v in r];p=[float(v['score']) for v in r];precision,recall,_=precision_recall_curve(y,p)
+ ax.step(recall,precision,where='post',label=labels[n],linewidth=1.5)
+prevalence=s['dataset']['distributions']['test']['phishing']/s['dataset']['distributions']['test']['samples'];ax.axhline(prevalence,color='gray',linestyle='--',label='Test prevalence')
+ax.set(xlabel='Recall',ylabel='Precision',xlim=(0,1),ylim=(0,1.03),title='Precision–recall curves · publisher labels');ax.legend(fontsize=8,loc='lower left');fig.tight_layout()
+for ext in ['svg','png']:fig.savefig(folder/f'pr_curves.{ext}',bbox_inches='tight')
+plt.close(fig)
+fig,axes=plt.subplots(2,4,figsize=(12,6))
+for ax,name in zip(axes.flat,names):
+ cm=np.array(s['models'][name]['test']['confusion_matrix'],dtype=int);ax.imshow(cm,cmap='Blues');ax.set_title(labels[name],fontsize=10);ax.set_xticks([0,1],['No alert','Alert']);ax.set_yticks([0,1],['Unflagged','Phishing'])
+ for (i,j),v in np.ndenumerate(cm):ax.text(j,i,str(v),ha='center',va='center',color='white' if v>cm.max()/2 else 'black')
+axes.flat[-1].axis('off');fig.suptitle('Held-out confusion matrices · validation-selected thresholds');fig.tight_layout()
+for ext in ['svg','png']:fig.savefig(folder/f'confusion_matrices.{ext}',bbox_inches='tight')
+plt.close(fig)
+fig,ax=plt.subplots(figsize=(7,5))
+for n in names:
+ bins=[b for b in s['models'][n]['calibration_bins'] if b['n']];ax.plot([b['mean_score'] for b in bins],[b['positive_fraction'] for b in bins],marker='.',label=labels[n])
+ax.plot([0,1],[0,1],'--',color='gray');ax.set(xlabel='Mean model score',ylabel='Publisher-positive fraction',title='Reliability diagram · uncalibrated model outputs');ax.legend(fontsize=8);fig.tight_layout()
+for ext in ['svg','png']:fig.savefig(folder/f'calibration.{ext}',bbox_inches='tight')
+plt.close(fig)
+table=[]
+for name in names:
+ m=s['models'][name];table.append({'model':name,'threshold':m['threshold'],**{k:m['test'][k] for k in ['precision','recall','f1','pr_auc_ap','roc_auc','fpr','fnr','brier']},'training_seconds':m['training_seconds'],'inference_p95_ms':m['inference_latency_ms']['p95']})
+with (ROOT/'artifacts/metrics/ml-results.csv').open('w',newline='') as f:
+ w=csv.DictWriter(f,fieldnames=list(table[0]));w.writeheader();w.writerows(table)
+public=ROOT/'dist';(public/'plots').mkdir(exist_ok=True)
+for p in folder.glob('*.svg'):shutil.copy2(p,public/'plots'/p.name)
+shutil.copy2(ROOT/'artifacts/metrics/ml-results.csv',public/'data/ml-results.csv');shutil.copy2(ROOT/'data/manifests/ml-dataset.json',public/'data/ml-dataset.json')
+text='# Trained model results\n\nGenerated from artifacts/metrics/ml.json. No metrics are manually entered.\n\nSeven fitted models; one additional prior reference. This is contract-label classification, not transaction maliciousness.\n\n| Model | Precision | Recall | F1 | Average precision | FPR |\n|---|---:|---:|---:|---:|---:|\n'
+for row in table:text+='| '+row['model']+' | '+' | '.join(f'{row[k]:.4f}' for k in ['precision','recall','f1','pr_auc_ap','fpr'])+' |\n'
+text+='\nGaussian Naive Bayes produced no validation-qualifying alert threshold. Its no-alert precision is reported as zero by convention; ranking metrics still describe its scores.\n'
+text+='\nThe negative class is unflagged. Thresholds were selected using validation data. The seven-model extension was specified after the two initial models had been evaluated. It must not be described as a completely untouched confirmatory experiment.\n\n'
+text+='\n'.join('- '+v for v in s['limitations'])+'\n'
+(ROOT/'docs/ml-results.md').write_text(text)
+print('Created measured comparison, PR, confusion, calibration plots; CSV table; results document.')
+
+
+================================================================================
+FILE: plot_results.py
+================================================================================
+
+"""Plot only measured controlled outputs; matplotlib is an optional reporting dependency."""
+import json,pathlib
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+r=pathlib.Path(__file__).resolve().parents[1];s=json.loads((r/'artifacts/metrics/controlled.json').read_text());cases=json.loads((r/'artifacts/metrics/cases.json').read_text());out=r/'paper/figures';out.mkdir(exist_ok=True)
+fig,ax=plt.subplots(figsize=(8,4.8),layout='constrained');mods=['context','simulation','static','total'];med=[s['latency_ms'][m]['median'] for m in mods];p95=[s['latency_ms'][m]['p95'] for m in mods]
+ax.barh(mods,med,color='#176b80',label='Median');ax.scatter(p95,mods,color='#b85a18',marker='D',label='p95',zorder=3);ax.set_xlabel('Milliseconds');ax.set_title('Controlled local EVM latency\n20 warm repetitions of one fixture; no internet RPC');ax.legend();ax.spines[['top','right']].set_visible(False)
+fig.savefig(out/'local_latency.png',dpi=180);fig.savefig(out/'local_latency.svg');plt.close(fig)
+modes=list(dict.fromkeys(x['mode'] for x in cases));fig,ax=plt.subplots(figsize=(9,5.6),layout='constrained');left=[0]*len(modes)
+for status,color in [('WARNING','#c67b27'),('UNKNOWN','#6983a3'),('NO_OBSERVED_WARNING','#1a8b78')]:
+ values=[sum(x['mode']==m and x['result']['risk']['decision']==status for x in cases) for m in modes];ax.barh(modes,values,left=left,label=status.replace('_',' ').title(),color=color);left=[a+b for a,b in zip(left,values)]
+ax.set_xlabel('Number of authored scenarios');ax.set_title('Controlled decisions by evidence configuration\nExposure warnings are not maliciousness labels');ax.legend(loc='lower center',bbox_to_anchor=(.5,-.31),ncol=3);ax.spines[['top','right']].set_visible(False);fig.savefig(out/'controlled_decisions.png',dpi=180);fig.savefig(out/'controlled_decisions.svg');plt.close(fig)
+
+
+================================================================================
+FILE: recover_requests.py
+================================================================================
+
+"""Acquire historical records read-only. Does NOT label or reconstruct exact pre-state."""
+import argparse,json,pathlib,os,urllib.request,hashlib,time
+p=argparse.ArgumentParser();p.add_argument('hash_file',type=pathlib.Path);p.add_argument('--limit',type=int,default=20);p.add_argument('--output',type=pathlib.Path,default=pathlib.Path('data/raw/recovered'));a=p.parse_args()
+url=os.environ.get('PRESHIELD_ARCHIVE_RPC_URL')
+if not url:raise SystemExit('Set PRESHIELD_ARCHIVE_RPC_URL to an authorized Ethereum mainnet archive RPC. No signing key needed.')
+def rpc(method,params):
+ req=urllib.request.Request(url,json.dumps({'jsonrpc':'2.0','id':1,'method':method,'params':params}).encode(),{'Content-Type':'application/json'})
+ with urllib.request.urlopen(req,timeout=20) as r:result=json.load(r)
+ if 'error' in result:raise RuntimeError('RPC method failed: '+method)
+ return result['result']
+if rpc('eth_chainId',[])!='0x1':raise SystemExit('This acquisition script expects Ethereum mainnet (read-only).')
+a.output.mkdir(parents=True,exist_ok=True)
+for h in list(dict.fromkeys(a.hash_file.read_text().split()))[:a.limit]:
+ if len(h)!=66 or not h.startswith('0x'):raise ValueError('Invalid transaction hash')
+ int(h[2:],16);tx=rpc('eth_getTransactionByHash',[h]);receipt=rpc('eth_getTransactionReceipt',[h]);row={'hash':h,'transaction':tx,'receipt':receipt,'acquired_at':time.time(),'role':'unknown','maliciousness':'unknown','pre_state_reconstructed':False}
+ if tx:
+  row['block']=rpc('eth_getBlockByHash',[tx['blockHash'],True])
+  try:row['trace']=rpc('debug_traceTransaction',[h,{'tracer':'callTracer','timeout':'10s','tracerConfig':{'withLog':True}}])
+  except Exception:row['trace_status']='unavailable'
+ b=json.dumps(row,sort_keys=True,indent=2).encode();(a.output/(h+'.json')).write_bytes(b)
+ print(json.dumps({'hash':h,'sha256':hashlib.sha256(b).hexdigest(),'found':tx is not None,'exact_pre_state':False}))
+
+
+================================================================================
+FILE: report_results.py
+================================================================================
+
+import json,pathlib
+r=pathlib.Path(__file__).resolve().parents[1];s=json.loads((r/'artifacts/metrics/controlled.json').read_text());cases=json.loads((r/'artifacts/metrics/cases.json').read_text())
+lines=['# Measured controlled results','',f"Run timestamp (Unix): {s['timestamp']}. Protocol SHA-256: `{s['protocol_sha256']}`.",'',f"Executed {s['cases']} authored local scenarios across {s['evaluations']} configuration evaluations. All {len(s['checks'])} declared functional checks passed. These are engineering checks, not independently sampled attacks.",'','| Configuration | Warnings | Unknown | No observed warning |','|---|---:|---:|---:|']
+for mode in dict.fromkeys(x['mode'] for x in cases):
+ counts=[sum(x['mode']==mode and x['result']['risk']['decision']==d for x in cases) for d in ['WARNING','UNKNOWN','NO_OBSERVED_WARNING']];lines.append('| '+mode+' | '+' | '.join(map(str,counts))+' |')
+lines+=['','Warnings combine exposure, intent mismatch and reliability signals. A warning is not a malicious classification. Static/historical single-source configurations are not strong published-system reproductions. An empty historical ablation is uninformative.','','| Module | Mean ms | Median ms | p95 ms | p99 ms |','|---|---:|---:|---:|---:|']
+for k,v in s['latency_ms'].items():lines.append('| '+k+' | '+' | '.join(f'{v[m]:.3f}' for m in ['mean','median','p95','p99'])+' |')
+lines+=['',s['latency_scope'],'','Only 20 repeated warm runs underpin these percentiles. They do not validate public-wallet latency. Context is included in total. No significance test or maliciousness confidence interval is justified by these authored cases.','','## Error analysis','','Ordinary token storage/branch use yields static candidates and broad UNKNOWN decisions, illustrating poor specificity. Known local vault/batch ABIs are now matched against compiler runtime artifacts, including immutable locations. Arbitrary unknown ABIs still prevent full interpretation. The fixture probe knows the setter. Unmonitored assets can hide effects. The initial native fixture incorrectly specified empty intent; its correction is documented in protocol-amendments.md. No real-world TP/TN/FP/FN labels can be assigned from these exposure categories.','','## Missing research results','','Independent request-level precision, recall, F1, PR-AUC, confusion matrices, attack-family recall, adjudicated false positives/negatives, family/temporal holdouts, populated historical ablation, fair published baselines and public-RPC latency remain pending. No values were inserted for these measurements.']
+(r/'docs/results.md').write_text('\n'.join(lines)+'\n')
+
+
+================================================================================
+FILE: reproduce.sh
+================================================================================
+
+#!/bin/sh
+set -eu
+# Full Linux/macOS reproduction. Uses the fixed dataset; does not tune to the test set.
+npm ci --ignore-scripts
+npm run compile
+python3 scripts/setup.py
+python3 scripts/train.py
+.venv/bin/python -m pytest -q
+node --test tests/wallet.test.cjs
+.venv/bin/python -m scripts.check_model_parity
+.venv/bin/python scripts/check_application_flow.py
+.venv/bin/python -m experiments.run_controlled
+.venv/bin/python scripts/report_results.py
+.venv/bin/python scripts/plot_results.py
+
+
+================================================================================
+FILE: reproduce_audit.py
+================================================================================
+
+"""Reproduce dataset counts and exact overlaps. Python 3, standard library only."""
+import argparse, collections, hashlib, io, json, pathlib, re, urllib.request, zipfile
+import xml.etree.ElementTree as ET
+URLS = {'ptxxlsx': 'https://raw.githubusercontent.com/blocksecteam/PTXPhish/main/dataset/PTXPHISH.xlsx', 'phishzip': 'https://zenodo.org/api/records/15076626/files/phishinghook.zip/content', 'daastx': 'https://raw.githubusercontent.com/blocksecteam/DaaS_dataset/main/profit_sharing_transactions.log', 'daasaff': 'https://raw.githubusercontent.com/blocksecteam/DaaS_dataset/main/affiliate_accounts.log', 'daasop': 'https://raw.githubusercontent.com/blocksecteam/DaaS_dataset/main/operator_accounts.log', 'daascontract': 'https://raw.githubusercontent.com/blocksecteam/DaaS_dataset/main/profit_sharing_contracts.log', 'sigtx': 'https://raw.githubusercontent.com/blocksecteam/phishing_contract_sigmetrics25/main/phishing_transactions.log', 'sigcontract': 'https://raw.githubusercontent.com/blocksecteam/phishing_contract_sigmetrics25/main/phishing_contracts.log'}
+EXPECTED = {'ptxxlsx': 'a5bdc03757963d22a58b755caf08f058530658c34b5b38af428af0ee35b38ce0', 'phishzip': 'a3a0adf6b344e142a84e7106b01389c483af710f7ddacc6bebbde8f322fdaf6d', 'daastx': '446976df085a66c52699351c3dc1995320560b2d3767d6ac59342c71e3dc3ba7', 'daasaff': '028825cc2224da402691eb757b47d15f14897a4a6aa15c3e8b6297c0e7c39914', 'daasop': 'abc1873c550e2a6316f6b42d40bea3a2795eafc0a2a506953cb68200c780e944', 'daascontract': '567ebc839e37bd82a368169ef257c1bf7ebf2a309da68ae912e3d5fa6d81e7f2', 'sigtx': '6d6eeaafc9c901b068479b2e5dba929c0ff8056fc982d56a12faf7d2fcec4362', 'sigcontract': '858e60d5078659989aa160ad0890fb9b157910754e6127dafcef3f1c376e2e1e'}
+
+def audit_local(input_dir):
+ result={'audit_date':'2026-09-12','files':[],'ptxphish':{},'phishinghook':{}}
+ for name in ['ptxxlsx','phishzip','daastx','daasaff','daasop','daascontract','sigtx','sigcontract']:
+  path=input_dir / ('audit_'+name); b=path.read_bytes()
+  obj={'name':name,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}
+  if name not in ['ptxxlsx','phishzip']:
+   a=[x.strip() for x in b.decode().splitlines() if x.strip()];obj.update(records=len(a),unique_records=len(set(a)))
+  result['files'].append(obj)
+ z=zipfile.ZipFile(input_dir / 'audit_ptxxlsx'); ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+ strings=[''.join(x.itertext()) for x in ET.fromstring(z.read('xl/sharedStrings.xml'))]
+ cols=collections.defaultdict(list)
+ for c in ET.fromstring(z.read('xl/worksheets/sheet1.xml')).findall('.//s:c',ns):
+  v=c.find('s:v',ns)
+  if v is None:continue
+  t=strings[int(v.text)] if c.get('t')=='s' else v.text
+  if int(re.sub('[A-Z]','',c.get('r')))>4 and re.fullmatch('0x[0-9a-fA-F]{64}',t):cols[re.sub('[0-9]','',c.get('r'))].append(t.lower())
+ badcols=['A','C','E','H','J','L','O','Q','S','V','X']; benigncols=['AA','AB']
+ mal=set(x for k in badcols for x in cols[k]); good=set(x for k in benigncols for x in cols[k])
+ result['ptxphish']={'column_counts':{k:len(v) for k,v in cols.items()},'malicious_hashes':len(mal),'benign_hashes':len(good),'class_overlap':len(mal&good),'note':'Exclude source columns, including Y which contains one hash. README reports 808 Wallet-function rows, workbook has 806.'}
+ sig=set(pathlib.Path(input_dir / 'audit_sigtx').read_text().lower().splitlines()); daas=set(pathlib.Path(input_dir / 'audit_daastx').read_text().lower().splitlines())
+ result['overlap']={'PTX_positive_SIGMETRICS_tx':len(mal&sig),'PTX_positive_DaaS_sharing_tx':len(mal&daas),'SIGMETRICS_DaaS_tx':len(sig&daas),'PTX_benign_SIGMETRICS_tx':len(good&sig)}
+ z=zipfile.ZipFile(input_dir / 'audit_phishzip'); zz=zipfile.ZipFile(io.BytesIO(z.read('phishinghook/artifact/dataset/bytecodes/unique_bytecodes.zip')))
+ sets={name:set(x.strip().lower() for x in zz.read(name).decode().splitlines() if x.strip()) for name in zz.namelist()}
+ result['phishinghook']={k:len(v) for k,v in sets.items()};result['phishinghook']['exact_cross_class_bytecode_overlap']=len(set.intersection(*sets.values()))
+ return result
+
+if __name__ == '__main__':
+ p=argparse.ArgumentParser()
+ p.add_argument('--input-dir',type=pathlib.Path,required=True)
+ p.add_argument('--download',action='store_true',help='Acquire about 242 MB from original publishers; hashes must match audited releases.')
+ p.add_argument('--output',type=pathlib.Path,default=pathlib.Path('reproduced_observations.json'))
+ a=p.parse_args(); a.input_dir.mkdir(parents=True,exist_ok=True)
+ for name,url in URLS.items():
+  path=a.input_dir / ('audit_'+name)
+  if a.download and not path.exists():
+   urllib.request.urlretrieve(url,path)
+  if not path.exists():p.error('Missing '+str(path)+'; use --download or supply original files.')
+  digest=hashlib.sha256(path.read_bytes()).hexdigest()
+  if digest != EXPECTED[name]:p.error('Source drift / file mismatch for '+name+': '+digest)
+ result=audit_local(a.input_dir)
+ a.output.write_text(json.dumps(result,indent=2)+'\n')
+ print(json.dumps({'ptxphish':result['ptxphish'],'phishinghook':result['phishinghook'],'overlap':result['overlap']},indent=2))
+
+
+================================================================================
+FILE: setup.py
+================================================================================
+
+"""Cross-platform local setup; run with Python 3.12+."""
+import pathlib, subprocess, sys, venv
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+if sys.version_info<(3,12):raise SystemExit('Install Python 3.12 or newer, then run this script again.')
+directory=ROOT/'.venv'
+if not directory.exists():venv.create(directory,with_pip=True)
+python=directory/('Scripts/python.exe' if sys.platform=='win32' else 'bin/python')
+subprocess.run([str(python),'-m','pip','install','-r','requirements.txt'],cwd=ROOT,check=True)
+subprocess.run([str(python),'-m','pip','install','-e','.','--no-deps'],cwd=ROOT,check=True)
+print('Setup finished. Run: python scripts/start.py')
+
+
+================================================================================
+FILE: start.py
+================================================================================
+
+# """Launch the complete local application, with optional .env RPC settings."""
+# import argparse, os, pathlib, subprocess, sys
+# ROOT=pathlib.Path(__file__).resolve().parents[1]
+# python=ROOT/'.venv'/('Scripts/python.exe' if sys.platform=='win32' else 'bin/python')
+# if not python.exists():raise SystemExit('Run python scripts/setup.py first.')
+# p=ROOT/'.env'
+# if p.exists():
+#  for line in p.read_text().splitlines():
+#   line=line.strip()
+#   if not line or line.startswith('#') or '=' not in line:continue
+#   key,value=line.split('=',1)
+#   if key.startswith('PRESHIELD_'):os.environ.setdefault(key,value.strip().strip('\"\''))
+# parser=argparse.ArgumentParser(description=__doc__)
+# parser.add_argument('--port',type=int,default=8000)
+# args=parser.parse_args()
+# if not 1<=args.port<=65535:parser.error('Port must be 1–65535.')
+# print(f'Open http://127.0.0.1:{args.port} — local EVM + trained ML work without RPC.',flush=True)
+# try:
+#  subprocess.run([str(python),'-m','uvicorn','backend.app:app','--host','127.0.0.1','--port',str(args.port)],cwd=ROOT,check=True)
+# except KeyboardInterrupt:pass
+"""Launch the complete local application, with hardcoded Sepolia RPC settings."""
+import argparse
+import os
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+python = ROOT / '.venv' / (
+    'Scripts/python.exe' if sys.platform == 'win32'
+    else 'bin/python'
+)
+
+if not python.exists():
+    raise SystemExit('Run python scripts/setup.py first.')
+
+# ---------------------------------------------------------
+# Sepolia RPC configuration
+# ---------------------------------------------------------
+#
+# Replace YOUR_INFURA_API_KEY with your actual Infura API key.
+#
+# IMPORTANT:
+# https://infura.io is Infura's website, NOT the JSON-RPC
+# endpoint used by the analyzer.
+#
+# os.environ.setdefault(
+#     'PRESHIELD_RPC_URL',
+#     'https://sepolia.infura.io/v3/YOUR_INFURA_API_KEY'
+# )
+os.environ.setdefault(
+    'PRESHIELD_RPC_URL',
+    ''
+)
+
+# Optional settings
+os.environ.setdefault('PRESHIELD_TOKEN_REGISTRY', '{}')
+os.environ.setdefault('PRESHIELD_LABELS_FILE', '')
+
+parser = argparse.ArgumentParser(description=__doc__)
+
+parser.add_argument(
+    '--port',
+    type=int,
+    default=8000
+)
+
+args = parser.parse_args()
+
+if not 1 <= args.port <= 65535:
+    parser.error('Port must be 1–65535.')
+
+print(
+    f'Open http://127.0.0.1:{args.port} — '
+    'local EVM + trained ML work without RPC.',
+    flush=True
+)
+
+print(
+    'Sepolia RPC: configured through PRESHIELD_RPC_URL',
+    flush=True
+)
+
+try:
+    subprocess.run(
+        [
+            str(python),
+            '-m',
+            'uvicorn',
+            'backend.app:app',
+            '--host',
+            '127.0.0.1',
+            '--port',
+            str(args.port)
+        ],
+        cwd=ROOT,
+        check=True
+    )
+except KeyboardInterrupt:
+    pass
+
+
+================================================================================
+FILE: train.py
+================================================================================
+
+"""Reproduce training on the distributed frozen corpus and held-out split."""
+import pathlib, subprocess, sys
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+python=ROOT/'.venv'/('Scripts/python.exe' if sys.platform=='win32' else 'bin/python')
+if not python.exists():raise SystemExit('Run python scripts/setup.py first.')
+log=ROOT/'artifacts/metrics/ml-training.log'
+log.parent.mkdir(parents=True,exist_ok=True)
+with log.open('w',encoding='utf-8') as output:
+ process=subprocess.Popen([str(python),'-u','-m','experiments.train_ml'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8')
+ for line in process.stdout:
+  print(line,end='',flush=True);output.write(line);output.flush()
+ if process.wait():raise SystemExit('Training failed. Inspect artifacts/metrics/ml-training.log; no successful result is claimed.')
+subprocess.run([str(python),'-m','scripts.ml_report'],cwd=ROOT,check=True)
+print('Models, predictions, metrics and figures saved. Restart the application to reload fitted artifacts.')
+

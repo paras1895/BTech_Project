@@ -1,0 +1,58 @@
+{
+  "logistic_regression": {
+    "file": "logistic_regression.joblib",
+    "sha256": "9c3ec32bf13b57cf614aafb49bf8f2d494efe4b22b4b748c31472db761f07013",
+    "threshold": 0.87,
+    "feature_version": "opcode-frequency-v1",
+    "dataset_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "training_seconds": 0.1815026360000047
+  },
+  "decision_tree": {
+    "file": "decision_tree.joblib",
+    "sha256": "41c0ce1fb09c0e4f6eab597d32651872b66a087297f9325649c5e140f8bac799",
+    "threshold": 0.99,
+    "feature_version": "opcode-frequency-v1",
+    "dataset_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "training_seconds": 0.20652209300004643
+  },
+  "random_forest": {
+    "file": "random_forest.joblib",
+    "sha256": "6ad1f7f26a52f0b4f5402ab8a877d832ace391b215d462a51b5f799c57cf3c0c",
+    "threshold": 0.63,
+    "feature_version": "opcode-frequency-v1",
+    "dataset_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "training_seconds": 1.682295947
+  },
+  "extra_trees": {
+    "file": "extra_trees.joblib",
+    "sha256": "269cddda85966cbcdc8c565e372ab99caddb458fa0dee75e9ee5c49c0bedd8b9",
+    "threshold": 0.63,
+    "feature_version": "opcode-frequency-v1",
+    "dataset_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "training_seconds": 0.6377827929999853
+  },
+  "hist_gradient_boosting": {
+    "file": "hist_gradient_boosting.joblib",
+    "sha256": "489becadfebbd5b8b1d9ed018aaca4111463dcab83d5285c20e103ac11d2e220",
+    "threshold": 0.74,
+    "feature_version": "opcode-frequency-v1",
+    "dataset_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "training_seconds": 1.3041048250000244
+  },
+  "gaussian_naive_bayes": {
+    "file": "gaussian_naive_bayes.joblib",
+    "sha256": "9e2cb8962ec6742d71cc036caf2d76e06282412f26c37ced61f873e5d4c1ff8b",
+    "threshold": null,
+    "feature_version": "opcode-frequency-v1",
+    "dataset_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "training_seconds": 0.050761829000009584
+  },
+  "knn": {
+    "file": "knn.joblib",
+    "sha256": "4b5de5bd8b626439d70019839dae69a67d02d8e895bc0d729564664812726642",
+    "threshold": 0.79,
+    "feature_version": "opcode-frequency-v1",
+    "dataset_sha256": "7928b2d0955d39ec335a98053d751cb7b5fe2a9b4560ee47f93e5908fbf55f6b",
+    "training_seconds": 0.016171547999988434
+  }
+}

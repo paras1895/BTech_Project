@@ -1,0 +1,8 @@
+Frozen data: {'train': {'samples': 4179, 'phishing': 1951, 'unflagged': 2228, 'groups': 2135}, 'validation': {'samples': 1229, 'phishing': 635, 'unflagged': 594, 'groups': 712}, 'test': {'samples': 1289, 'phishing': 680, 'unflagged': 609, 'groups': 712}}
+Training prior
+prior {"precision": 0.0, "recall": 0.0, "f1": 0.0, "pr_auc_ap": 0.5275407292474786, "roc_auc": 0.5, "fpr": 0.0, "fnr": 1.0, "brier": 0.25292388972199986, "confusion_matrix": [[609.0, 0.0], [680.0, 0.0]]}
+Training logistic_regression
+logistic_regression {"precision": 0.9362101313320825, "recall": 0.7338235294117647, "f1": 0.8227535037098104, "pr_auc_ap": 0.9284309004365193, "roc_auc": 0.9318917222061239, "fpr": 0.05582922824302135, "fnr": 0.2661764705882353, "brier": 0.10624537389286273, "confusion_matrix": [[575.0, 34.0], [181.0, 499.0]]}
+Training random_forest
+random_forest {"precision": 0.9210110584518167, "recall": 0.8573529411764705, "f1": 0.8880426504188881, "pr_auc_ap": 0.9547608207101931, "roc_auc": 0.9539626195305709, "fpr": 0.08210180623973727, "fnr": 0.1426470588235294, "brier": 0.0809329098540182, "confusion_matrix": [[559.0, 50.0], [97.0, 583.0]]}
+Saved trained parameters, frozen predictions, measured metrics and error examples.

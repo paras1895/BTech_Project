@@ -1,0 +1,773 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreShield · Review before you sign</title><meta name="description" content="Ethereum transaction evidence, live local EVM demonstrations, and reproducible seven-model research results."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231dd3b0' d='M16 2 29 7v10L16 30 3 17V7z'/%3E%3Cpath fill='%230b1826' d='m9 15 5 5 10-11-10 7z'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="brand"><span class="mark">P</span><b>PreShield</b><span class="muted"> / Before you sign</span></div><button id="connect">Connect MetaMask</button></header>
+
+<nav aria-label="Main navigation">
+<button data-view="shield" class="active">Transaction Shield</button>
+<button data-view="lab">Live local demo</button>
+<button data-view="wallet">Sepolia wallet</button>
+<button data-view="models">Model explorer</button>
+<button data-view="research">Research results</button>
+<button data-view="inspect">Recorded experiments</button>
+</nav>
+
+<main>
+
+<section id="shield" class="view">
+
+  <div class="intro">
+    <div>
+      <div class="eyebrow">TRANSACTION SHIELD</div>
+      <h1>Check a contract before you interact.</h1>
+    </div>
+    <p id="shield-status" role="status">
+      Connect MetaMask, enter a contract address, and review the evidence before preparing a transaction.
+    </p>
+  </div>
+
+  <div class="panel shield-start">
+    <div class="panelhead">
+      <div>
+        <h2>1. Connect your wallet</h2>
+        <p class="muted">
+          The wallet is used only to identify the sender for read-only analysis.
+          PreShield does not receive your private key.
+        </p>
+      </div>
+      <span id="shield-wallet-badge" class="badge">Not connected</span>
+    </div>
+
+    <div class="actions">
+      <button id="shield-connect">Connect MetaMask</button>
+      <button id="shield-switch" class="secondary">Switch to Sepolia</button>
+    </div>
+
+    <p id="shield-account" class="note">No wallet connected.</p>
+  </div>
+
+  <div class="panel">
+    <h2>2. Enter the contract you are about to use</h2>
+
+    <p class="muted">
+      PreShield fetches the runtime bytecode and checks the available
+      contract-level evidence. With the backend RPC configured, it also runs
+      the full analyzer against a neutral zero-data call as a baseline.
+    </p>
+
+    <label for="shield-contract">Contract address</label>
+    <input
+      id="shield-contract"
+      placeholder="0x…"
+      autocomplete="off"
+      spellcheck="false"
+    >
+
+    <button id="shield-analyze">Analyze contract</button>
+
+    <p class="note">
+      A contract address alone cannot tell PreShield which function you will
+      sign later. The final transaction must still be analyzed separately
+      once its calldata is known.
+    </p>
+  </div>
+
+  <div id="shield-result" aria-live="polite">
+    <div class="panel">
+      <h2>Contract review</h2>
+      <p>Enter an address to begin.</p>
+    </div>
+  </div>
+
+  <div class="panel shield-next" id="shield-next" hidden>
+    <h2>3. Continue to transaction preparation</h2>
+
+    <p>
+      Contract screening is complete. The current prototype cannot yet capture
+      an arbitrary dApp transaction automatically, so continue to the existing
+      Sepolia transaction builder for now.
+    </p>
+
+    <div class="actions">
+      <button id="shield-continue">
+        Continue to Sepolia transaction
+      </button>
+
+      <button id="shield-new" class="secondary">
+        Analyze another contract
+      </button>
+    </div>
+  </div>
+
+</section>
+
+
+<section id="lab" class="view" hidden>
+
+<div class="intro">
+  <div>
+    <div class="eyebrow">TRANSACTION REVIEW</div>
+    <h1>See the effects.<br>Decide before execution.</h1>
+  </div>
+
+  <p id="service-status" role="status">
+    Checking the local analyzer…
+  </p>
+</div>
+
+<div class="workspace">
+
+<aside>
+
+<label for="lab-case">Interaction</label>
+
+<select id="lab-case">
+<option value="native_transfer">ETH transfer</option>
+<option value="token_transfer">Token transfer</option>
+<option value="limited_approval">Limited approval</option>
+<option value="unlimited_approval">Unlimited approval</option>
+<option value="nft_operator">NFT collection permission</option>
+<option value="deposit_extra">Unexpected extra token transfer</option>
+<option value="state_sensitive">State-dependent execution</option>
+<option value="batch">Batched token transfer</option>
+<option value="simulation_unavailable">Simulation unavailable</option>
+<option value="nft_transfer">NFT transfer</option>
+</select>
+
+<label for="lab-mode">Evidence configuration</label>
+
+<select id="lab-mode">
+<option value="hybrid">Full hybrid</option>
+<option value="rules">Rules</option>
+<option value="simulation">Simulation</option>
+<option value="static">Static</option>
+<option value="historical">Historical</option>
+<option value="ml">ML</option>
+<option value="minus_permissions">Without permissions</option>
+<option value="minus_simulation">Without simulation</option>
+<option value="minus_static">Without static</option>
+<option value="minus_historical">Without history</option>
+<option value="minus_ml">Without ML</option>
+</select>
+
+<button id="lab-analyze" disabled>Analyze now</button>
+
+<button id="lab-reset" class="secondary" disabled>
+Reset demo chain
+</button>
+
+<p class="note">
+These actions use test assets in an isolated local EVM.
+Analysis executes on a temporary snapshot and rolls back.
+</p>
+
+<details>
+<summary>Demo accounts and assets</summary>
+<pre id="lab-info">Start the local application to enable this workspace.</pre>
+</details>
+
+</aside>
+
+<article>
+
+<div id="lab-result" aria-live="polite">
+<div class="panel">
+<h2>Choose an interaction</h2>
+<p>
+Inspect permissions, simulated effects, contract evidence and the trained
+model before deciding.
+</p>
+</div>
+</div>
+
+<div id="lab-review" class="panel" hidden>
+
+<label>
+<input id="lab-ack" type="checkbox">
+I have reviewed this request and its analysis limits.
+</label>
+
+<div class="actions">
+
+<button id="lab-reject" class="secondary">
+Reject
+</button>
+
+<button id="lab-execute" disabled>
+Execute on local demo chain
+</button>
+
+<button id="lab-download" class="secondary">
+Download evidence
+</button>
+
+</div>
+
+<p class="muted">
+Review expires after 60 seconds.
+Execution affects only this local test chain.
+</p>
+
+</div>
+
+<p id="lab-status" role="status"></p>
+
+<pre id="lab-receipt"></pre>
+
+</article>
+
+</div>
+
+</section>
+
+
+<section id="wallet" class="view" hidden>
+
+<div class="eyebrow">METAMASK · SEPOLIA TESTNET</div>
+
+<h1>Review, then ask your wallet.</h1>
+
+<p>
+Private keys stay in MetaMask.
+Connecting a wallet sends no transaction.
+</p>
+
+<div class="panel">
+<p id="account">Wallet not connected.</p>
+<button id="switch">Switch to Sepolia</button>
+</div>
+
+<div class="twocol">
+
+<div class="panel">
+
+<h3>1. Your demo deployments</h3>
+
+<p>
+Deploy your own test assets with Sepolia test ETH.
+Addresses are saved in this browser for the connected account.
+</p>
+
+<div class="actions">
+<button id="deploy-token">Deploy primary token</button>
+<button id="deploy-secondary">Deploy second token</button>
+<button id="deploy-nft">Deploy NFT</button>
+<button id="deploy-vault">Deploy demo vault</button>
+</div>
+
+<p id="deploy-status" role="status"></p>
+
+<label for="asset-token">Primary DemoToken</label>
+<input id="asset-token" placeholder="0x…" spellcheck="false">
+
+<label for="asset-secondary">Secondary DemoToken</label>
+<input id="asset-secondary" placeholder="0x…" spellcheck="false">
+
+<label for="asset-nft">DemoNFT</label>
+<input id="asset-nft" placeholder="0x…" spellcheck="false">
+
+<label for="asset-vault">DemoVault</label>
+<input id="asset-vault" placeholder="0x…" spellcheck="false">
+
+<button id="save-assets" class="secondary">
+Save these addresses
+</button>
+
+</div>
+
+
+<div class="panel">
+
+<h3>2. Prepare a request</h3>
+
+<label for="action">Action</label>
+
+<select id="action">
+<option value="eth">Send 0.000001 test ETH</option>
+<option value="transfer">Transfer 10 DEMO</option>
+<option value="limited">Approve 10 DEMO</option>
+<option value="unlimited">Approve unlimited DEMO</option>
+<option value="nft">Grant NFT collection permission</option>
+<option value="nft-transfer">Transfer NFT #1</option>
+<option value="vault-primary">Approve vault for 100 primary DEMO</option>
+<option value="vault-secondary">Approve vault for 50 secondary DEMO</option>
+<option value="extra-on">Enable extra transfer in your demo vault</option>
+<option value="extra-off">Disable extra transfer in your demo vault</option>
+<option value="deposit">Deposit 10 primary DEMO</option>
+<option value="batch">Batch-transfer 10 primary DEMO</option>
+</select>
+
+<label for="recipient">
+Recipient / spender / operator
+</label>
+
+<input
+id="recipient"
+placeholder="0x…"
+autocomplete="off"
+spellcheck="false"
+>
+
+<p id="action-help" class="note"></p>
+
+<button id="review">
+Analyze request
+</button>
+
+<details>
+
+<summary>
+Prepare the extra-transfer demonstration
+</summary>
+
+<p>
+Deploy both tokens and the vault.
+Review and approve the two vault allowances.
+Enable the extra transfer, then review a deposit.
+The vault can take 10 primary and 50 secondary DEMO.
+This is a controlled test with your own test assets.
+</p>
+
+<p>
+Measured state changes require a tracing-capable backend RPC.
+When tracing is unavailable, the interface explicitly reports incomplete
+coverage. The local demo always provides this example.
+</p>
+
+</details>
+
+</div>
+
+</div>
+
+
+<div class="panel" id="live-review" hidden>
+
+<h3>3. Review the exact request</h3>
+
+<div id="live-evidence"></div>
+
+<label>
+<input type="checkbox" id="ack">
+I understand the exposure and analysis limitations.
+</label>
+
+<div class="actions">
+
+<button id="reject" class="secondary">
+Reject request
+</button>
+
+<button id="send" disabled>
+Continue to MetaMask
+</button>
+
+<button id="wallet-download" class="secondary">
+Download evidence
+</button>
+
+</div>
+
+</div>
+
+<p id="wallet-status" role="status"></p>
+
+</section>
+
+
+<section id="models" class="view" hidden>
+
+<div class="eyebrow">TRAINED CONTRACT MODELS</div>
+
+<h1>Inspect a real bytecode sample.</h1>
+
+<p>
+Seven models classify publisher-flagged phishing contracts versus unflagged
+contracts. They do not predict whether a particular transaction will steal
+funds.
+</p>
+
+<div class="twocol">
+
+<div class="panel">
+
+<label for="model-example">
+Held-out example
+</label>
+
+<select id="model-example">
+<option value="">Select an example</option>
+</select>
+
+<p id="example-label" class="note"></p>
+
+<label for="bytecode">
+Runtime bytecode
+</label>
+
+<textarea
+id="bytecode"
+rows="9"
+placeholder="0x6080…"
+spellcheck="false"
+></textarea>
+
+<button id="model-run">
+Run inference
+</button>
+
+<p id="model-status" role="status"></p>
+
+</div>
+
+<div id="model-result" class="panel">
+
+<h3>Model evidence</h3>
+
+<p>
+Select a sample or paste runtime bytecode, then run inference.
+Local mode compares all seven fitted models; the hosted interface runs
+the exported logistic model in your browser.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+
+<section id="research" class="view" hidden>
+
+<div class="eyebrow">REPRODUCIBLE EXPERIMENT ARTIFACTS</div>
+
+<h1>Measured results. Visible limits.</h1>
+
+<div id="ml-stats" class="stats"></div>
+
+<div class="panel">
+
+<h3>Dataset and split</h3>
+
+<p id="dataset-description"></p>
+
+<div class="scroll">
+
+<table>
+
+<thead>
+<tr>
+<th>Split</th>
+<th>Contracts</th>
+<th>Phishing-labelled</th>
+<th>Unflagged</th>
+<th>Structural groups</th>
+</tr>
+</thead>
+
+<tbody id="dataset-splits"></tbody>
+
+</table>
+
+</div>
+
+<p id="dataset-quality"></p>
+
+<a href="data/ml-dataset.json" download>
+Dataset manifest
+</a>
+·
+<a href="data/ml-results.csv" download>
+Results CSV
+</a>
+·
+<a href="data/ml.json" download>
+Full measured results
+</a>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Seven-model comparison</h3>
+
+<p>
+Operating thresholds are selected on validation data.
+PR-AUC is average precision.
+The prior row is a non-learning reference.
+Disabled thresholds produce no model alerts.
+</p>
+
+<div class="scroll">
+
+<table>
+
+<thead>
+<tr>
+<th>Model</th>
+<th>Threshold</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>F1</th>
+<th>PR-AUC</th>
+<th>FPR</th>
+<th>Train (s)</th>
+<th>Inference p95 (ms)</th>
+</tr>
+</thead>
+
+<tbody id="ml-results"></tbody>
+
+</table>
+
+</div>
+
+<p class="note">
+Seven-model expansion followed the initial two-model evaluation;
+it is an exploratory follow-up on the same fixed test split.
+Warm inference excludes network and simulation time.
+</p>
+
+</div>
+
+
+<div class="twocol">
+
+<div class="panel">
+
+<label for="metric-model">
+Inspect model
+</label>
+
+<select id="metric-model"></select>
+
+<h3>Test confusion matrix</h3>
+
+<div id="confusion"></div>
+
+<p id="metric-ci"></p>
+
+</div>
+
+<div class="panel">
+
+<h3>Operating policy and coverage</h3>
+
+<div id="policy-coverage"></div>
+
+<p>
+ML abstention does not suppress warnings from permissions, historical
+labels or observed effects. The default hybrid model remains logistic
+regression.
+</p>
+
+</div>
+
+</div>
+
+
+<div class="twocol">
+
+<figure class="panel">
+<img
+src="plots/model_comparison.svg"
+alt="Held-out model precision, recall and average precision"
+>
+<figcaption>
+Generated from stored held-out predictions.
+</figcaption>
+</figure>
+
+<figure class="panel">
+<img
+src="plots/pr_curves.svg"
+alt="Precision recall curves of seven models"
+>
+<figcaption>
+Curated test prevalence; deployment precision may differ.
+</figcaption>
+</figure>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Error cases and unknowns</h3>
+
+<div id="ml-errors"></div>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Interpretation limits</h3>
+
+<div id="ml-limits"></div>
+
+<p>
+Independent transaction labels, temporal evaluation, known campaign
+separation, human explanation usefulness and superiority over commercial
+wallet security are not established.
+</p>
+
+</div>
+
+
+<div id="stats" class="stats"></div>
+
+<div class="twocol">
+
+<div class="panel">
+
+<h3>Local EVM functional checks</h3>
+
+<div id="checks"></div>
+
+</div>
+
+<div class="panel">
+
+<h3>Controlled execution study</h3>
+
+<p>
+Hand-authored cases exercise the pipeline.
+Repeated executions and configurations are not independent attack samples.
+</p>
+
+<a href="data/controlled.json" download>
+Download measured execution summary
+</a>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Evidence-source ablations</h3>
+
+<p>
+Warnings include permission exposure, not just attacks.
+These counts are not true positives.
+</p>
+
+<div class="scroll">
+
+<table>
+
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Warning</th>
+<th>Unknown</th>
+<th>No observed warning</th>
+</tr>
+</thead>
+
+<tbody id="baselines"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Local pipeline latency · milliseconds</h3>
+
+<p id="latency-note" class="muted"></p>
+
+<div class="scroll">
+
+<table>
+
+<thead>
+<tr>
+<th>Module</th>
+<th>Mean</th>
+<th>Median</th>
+<th>p95</th>
+<th>p99</th>
+</tr>
+</thead>
+
+<tbody id="latency"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Controlled-study limitations</h3>
+
+<div id="limitations"></div>
+
+</div>
+
+</section>
+
+
+<section id="inspect" class="view" hidden>
+
+<div class="eyebrow">
+ARCHIVED EXECUTION RECORDS
+</div>
+
+<h1>Compare evidence sources.</h1>
+
+<div class="workspace">
+
+<aside>
+
+<label for="case">
+Controlled scenario
+</label>
+
+<select id="case"></select>
+
+<label for="mode">
+Evidence configuration
+</label>
+
+<select id="mode"></select>
+
+<p class="note">
+Saved EVM executions, generated by the experiment script.
+Use Live local demo for a new execution.
+</p>
+
+<div id="scenario-list"></div>
+
+</aside>
+
+<article>
+
+<div id="recorded-result"></div>
+
+</article>
+
+</div>
+
+</section>
+
+</main>
+
+<footer>
+PreShield · Ethereum pre-signing security research · Test assets only · No safety guarantee
+</footer>
+
+<script src="ml.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>
+<script src="wallet.js"></script>
+
+</body>
+</html>

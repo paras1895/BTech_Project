@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PreShield · Contract audit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { padding: 2rem 4vw; max-width: 1400px; margin: 0 auto; }
+  h1 { margin-top: 0; }
+  .input-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 1rem; align-items: end; }
+  .input-row .field label { display: block; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.35rem; }
+  .input-row .field input { margin-bottom: 0; }
+  .input-row button { height: 42px; padding: 0 1.5rem; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.5rem; }
+  .card { border: 1px solid var(--border); background: #101d29; border-radius: 8px; padding: 1.25rem; }
+  .card h3 { margin-top: 0; }
+  .card .big { font-size: 2rem; font-weight: 700; }
+  .card .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .decision { padding: 1.5rem; border-radius: 8px; margin-top: 1.5rem; }
+  .decision.warning { border-left: 4px solid #ffbf65; background: #2b241d; }
+  .decision.unknown { border-left: 4px solid #92afdc; background: #152339; }
+  .decision.clear   { border-left: 4px solid var(--accent); background: #112d2c; }
+  .decision h2 { margin: 0.25rem 0; }
+  .reasons { margin: 0.75rem 0 0; padding-left: 1.25rem; }
+  .reasons li { margin-bottom: 0.35rem; }
+  .mono { font-family: ui-monospace, monospace; font-size: 0.8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; }
+  .pill.success { background: #1a3a2c; color: #7fe0b0; }
+  .pill.revert  { background: #3a1a1a; color: #ff9999; }
+  .pill.unavailable { background: #2a2a3a; color: #a0b0c0; }
+  .pill.high { background: #3a1a1a; color: #ff9999; }
+  .pill.exposure { background: #3a2a1a; color: #ffc988; }
+  .pill.unknown { background: #2a2a3a; color: #a0b0c0; }
+  details summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<p class="muted"><a href="/">← back to PreShield</a></p>
+<h1>Contract audit</h1>
+<p class="muted">
+  Paste a contract address (or raw bytecode). PreShield runs ML on the bytecode, static analysis,
+  and a library of 10 dangerous calldata patterns through the permission module and — if the RPC
+  is configured — through chain simulation. Results are summarized in four cards and one verdict.
+</p>
+
+<div class="card">
+  <div class="input-row">
+    <div class="field">
+      <label for="address">Contract address or bytecode</label>
+      <input id="address" placeholder="0x… (40 hex) or 0x6080… (bytecode)" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="sender">Your address (optional)</label>
+      <input id="sender" placeholder="0x…" spellcheck="false">
+    </div>
+    <button id="run" type="button">Run audit</button>
+  </div>
+  <p id="status" class="muted" style="margin-top:0.75rem"></p>
+</div>
+
+<div id="decision"></div>
+<div class="cards" id="cards"></div>
+
+<script src="audit.js"></script>
+</body>
+</html>

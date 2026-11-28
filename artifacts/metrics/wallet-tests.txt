@@ -1,0 +1,17 @@
+✔ analysis and rejection do not send (4.289779ms)
+✔ explicit continue sends exact reviewed request and Sepolia chain (2.071782ms)
+✔ account change invalidates a review (1.631482ms)
+✔ recipient edit invalidates review (2.596811ms)
+✔ mainnet cannot use sending flow (1.486214ms)
+✔ changed call output prevents sending (1.602971ms)
+✔ timing metadata alone does not falsely invalidate equivalent backend evidence (2.253792ms)
+✔ cannot continue without acknowledgment or after expiry (1.595738ms)
+✔ vault batch ABI and allowance amounts are exact (1.888978ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.891334

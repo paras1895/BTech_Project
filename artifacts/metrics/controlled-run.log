@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "study_type": "controlled engineering evaluation",
+  "real_world_classifier_metrics": null,
+  "timestamp": 1789502037.4144113,
+  "machine": "Linux-6.18.44-x86_64-with-glibc2.39",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "versions": {
+    "web3": "8.0.0",
+    "eth-tester": "0.14.0b1",
+    "py-evm": "0.12.1b1"
+  },
+  "protocol_sha256": "22d4f80c0b053e548f2b53e546d789e998563d8ae70f8865f2f08b622dd5220a",
+  "cases": 10,
+  "evaluations": 110,
+  "checks": {
+    "unlimited_exposure": true,
+    "nft_permission": true,
+    "extra_asset_observed": true,
+    "feasible_divergence": true,
+    "provider_failure_unknown": true,
+    "no_malicious_label_for_unlimited": true,
+    "verified_fixture_batch_decoded": true,
+    "native_value_observed": true,
+    "trained_ml_attached": true
+  },
+  "latency_ms": {
+    "context": {
+      "mean": 10.014481399991837,
+      "median": 8.318849500142278,
+      "p95": 14.787988650107327,
+      "p99": 32.7426489299273
+    },
+    "semantics": {
+      "mean": 0.04083665002099224,
+      "median": 0.02080349997868325,
+      "p95": 0.18998465000095172,
+      "p99": 0.24337693007964836
+    },
+    "permissions": {
+      "mean": 0.010156700011521025,
+      "median": 0.0022295000690064626,
+      "p95": 0.01100669987863523,
+      "p99": 0.130747739876824
+    },
+    "simulation": {
+      "mean": 229.72039129997484,
+      "median": 219.60881999996218,
+      "p95": 278.2460599499814,
+      "p99": 303.64829918996514
+    },
+    "static": {
+      "mean": 0.46631580004259376,
+      "median": 0.3991320000977794,
+      "p95": 0.7282663500404852,
+      "p99": 0.8301116700727105
+    },
+    "historical": {
+      "mean": 0.0014260000057220168,
+      "median": 0.0013884999816582422,
+      "p95": 0.0016510498426214326,
+      "p99": 0.0016670100194460247
+    },
+    "ml": {
+      "mean": 0.5426582500035693,
+      "median": 0.455564999924718,
+      "p95": 1.002477550002823,
+      "p99": 1.2885347101132534
+    },
+    "fusion": {
+      "mean": 0.008004149992757448,
+      "median": 0.005205500087868131,
+      "p95": 0.00891524988446694,
+      "p99": 0.05079504988543697
+    },
+    "total": {
+      "mean": 240.81354574998386,
+      "median": 232.03033000004325,
+      "p95": 313.93296559996315,
+      "p99": 316.13322031996404
+    }
+  },
+  "latency_repeats": 20,
+  "latency_scope": "Single fixture, warm sequential local EVM. No network/provider latency. p99 unstable at n=20.",
+  "limitations": [
+    "Hand-authored cases; no independent attack families.",
+    "Probe knows the fixture setter; not a general simulation-evasion detector.",
+    "Historical module has no records, so this ablation cannot establish its contribution.",
+    "Static opcode candidate is coarse, not a published static-analysis reproduction."
+  ]
+}
